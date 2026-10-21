@@ -1,12 +1,26 @@
 import os
 from pathlib import Path
+from unittest import mock
 
 from click.testing import CliRunner
 from xsdata.cli import cli
+from xsdata.codegen.resolver import DependenciesResolver
+from xsdata.formats.dataclass.generator import DataclassGenerator
 from xsdata.models.config import GeneratorConfig
-from xsdata.utils.testing import FactoryTestCase
+from xsdata.utils.testing import (
+    AttrFactory,
+    AttrTypeFactory,
+    ClassFactory,
+    ExtensionFactory,
+    FactoryTestCase,
+)
 
-from xsdata_pydantic.generator import PydanticFilters, PydanticGenerator
+from xsdata_pydantic.generator import (
+    PydanticFilters,
+    PydanticGenerator,
+    circular_classes,
+    has_circular_ref,
+)
 
 
 class PydanticGeneratorTests(FactoryTestCase):
@@ -37,6 +51,58 @@ class PydanticGeneratorTests(FactoryTestCase):
         )
 
         self.assertIsNone(result.exception)
+
+    @mock.patch.object(DataclassGenerator, "render_module", return_value="output\n")
+    def test_render_module(self, *args):
+        resolver = DependenciesResolver({})
+        circular = AttrTypeFactory.create(qname="a", circular=True)
+        classes = [
+            ClassFactory.create(
+                qname="a", attrs=[AttrFactory.create(types=[circular])]
+            ),
+            ClassFactory.create(qname="b"),
+        ]
+
+        result = self.generator.render_module(resolver, classes)
+
+        self.assertEqual("output\n\n\nA.model_rebuild()\n", result)
+        self.assertEqual(
+            "output\n", self.generator.render_module(resolver, classes[1:])
+        )
+
+
+class CircularClassesTests(FactoryTestCase):
+    def test_circular_classes(self):
+        circular = AttrTypeFactory.create(qname="a", circular=True)
+        first = ClassFactory.create(
+            qname="a", attrs=[AttrFactory.create(types=[circular])]
+        )
+        second = ClassFactory.create(qname="b")
+        third = ClassFactory.create(
+            qname="c",
+            extensions=[ExtensionFactory.reference("d")],
+        )
+        fourth = ClassFactory.create(
+            qname="d",
+            extensions=[ExtensionFactory.reference("a")],
+        )
+
+        result = circular_classes([first, second, third, fourth])
+
+        self.assertEqual([first, third, fourth], result)
+
+    def test_has_circular_ref(self):
+        circular = AttrTypeFactory.create(qname="a", circular=True)
+        obj = ClassFactory.create(attrs=[AttrFactory.create()])
+        self.assertFalse(has_circular_ref(obj))
+
+        obj.attrs.append(
+            AttrFactory.create(choices=[AttrFactory.create(types=[circular])])
+        )
+        self.assertTrue(has_circular_ref(obj))
+
+        obj.attrs = [AttrFactory.create(types=[circular.clone()])]
+        self.assertTrue(has_circular_ref(obj))
 
 
 class PydanticFiltersTests(FactoryTestCase):

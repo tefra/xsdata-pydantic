@@ -1,5 +1,6 @@
 from pydantic import BaseModel
 from xsdata.codegen.models import Class
+from xsdata.codegen.resolver import DependenciesResolver
 from xsdata.formats.dataclass.filters import Filters
 from xsdata.formats.dataclass.generator import DataclassGenerator
 from xsdata.models.config import GeneratorConfig
@@ -11,12 +12,69 @@ reserved_names = {
 }
 
 
+def circular_classes(classes: list[Class]) -> list[Class]:
+    """Return the classes with circular references.
+
+    Includes the classes that extend them in the same module, since
+    they copy the unresolved fields before the rebuild.
+    """
+    found = {obj.qname for obj in classes if has_circular_ref(obj)}
+    pending = [obj for obj in classes if obj.qname not in found]
+    while True:
+        matches = [
+            obj
+            for obj in pending
+            if any(ext.type.qname in found for ext in obj.extensions)
+        ]
+        if not matches:
+            break
+
+        for obj in matches:
+            found.add(obj.qname)
+            pending.remove(obj)
+
+    return [obj for obj in classes if obj.qname in found]
+
+
+def has_circular_ref(obj: Class) -> bool:
+    """Return whether any field of the class has a circular reference."""
+    for attr in obj.attrs:
+        if attr.is_circular_ref:
+            return True
+
+        if any(choice.is_circular_ref for choice in attr.choices):
+            return True
+
+    return False
+
+
 class PydanticGenerator(DataclassGenerator):
     """Python pydantic dataclasses code generator."""
 
     @classmethod
     def init_filters(cls, config: GeneratorConfig) -> Filters:
         return PydanticFilters(config)
+
+    def render_module(
+        self,
+        resolver: DependenciesResolver,
+        classes: list[Class],
+    ) -> str:
+        """Render the module and rebuild the models with circular references.
+
+        Pydantic can't resolve circular references until the module
+        defines every class. Subclasses in other modules copy the
+        unresolved fields and evaluate them in their own module, where
+        the referenced names don't exist. Rebuild the models at the end
+        of the module, before any other module subclasses them.
+        """
+        output = super().render_module(resolver, classes)
+        names = [self.filters.class_name(obj.name) for obj in circular_classes(classes)]
+        if not names:
+            return output
+
+        rebuilds = "\n".join(f"{name}.model_rebuild()" for name in names)
+        return f"{output.rstrip()}\n\n\n{rebuilds}\n"
 
 
 class PydanticFilters(Filters):
