@@ -1,10 +1,7 @@
-from dataclasses import dataclass
-from dataclasses import field
-from typing import Callable, Optional
+from collections.abc import Callable
+from dataclasses import dataclass, field
 
-from xsdata.formats.dataclass import context
-from xsdata.formats.dataclass import parsers
-from xsdata.formats.dataclass import serializers
+from xsdata.formats.dataclass import context, parsers, serializers
 from xsdata.utils.constants import return_input
 
 
@@ -29,7 +26,7 @@ class XmlContext(context.XmlContext):
         self,
         element_name_generator: Callable = return_input,
         attribute_name_generator: Callable = return_input,
-        models_package: Optional[str] = None,
+        models_package: str | None = None,
     ):
         super().__init__(
             element_name_generator, attribute_name_generator, "pydantic", models_package

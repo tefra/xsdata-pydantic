@@ -17,7 +17,7 @@ use XML and JSON documents as simple objects rather than using DOM.
 Now powered by pydantic!
 
 ```console
-$ xsdata http://rss.cnn.com/rss/edition.rss --output pydantic
+$ xsdata generate http://rss.cnn.com/rss/edition.rss --output pydantic
 Parsing document edition.rss
 Analyzer input: 9 main and 0 inner classes
 Analyzer output: 9 main and 0 inner classes
@@ -34,13 +34,11 @@ class Rss(BaseModel):
     version: float = field(
         metadata={
             "type": "Attribute",
-            "required": True,
         }
     )
     channel: Channel = field(
         metadata={
             "type": "Element",
-            "required": True,
         }
     )
 ```

@@ -1,38 +1,25 @@
+from collections.abc import Callable, Iterator
 from dataclasses import MISSING
-from typing import Any, NamedTuple
-from typing import Callable
-from typing import Dict
-from typing import Generic
-from typing import Iterator
-from typing import List
-from typing import Optional
-from typing import Type
-from typing import TypeVar
+from typing import Any, Generic, NamedTuple, TypeVar
 from xml.etree.ElementTree import QName
 
 from pydantic import BaseModel
-from pydantic_core import core_schema
-from pydantic_core import PydanticUndefined
+from pydantic_core import PydanticUndefined, core_schema
 from xsdata.formats.converter import converter
-from xsdata.formats.dataclass.compat import class_types
-from xsdata.formats.dataclass.compat import Dataclasses
+from xsdata.formats.dataclass.compat import Dataclasses, class_types
 from xsdata.formats.dataclass.models.elements import XmlType
-from xsdata.models.datatype import XmlDate
-from xsdata.models.datatype import XmlDateTime
-from xsdata.models.datatype import XmlDuration
-from xsdata.models.datatype import XmlPeriod
-from xsdata.models.datatype import XmlTime
+from xsdata.models.datatype import XmlDate, XmlDateTime, XmlDuration, XmlPeriod, XmlTime
 
 from xsdata_pydantic.fields import field
 
 T = TypeVar("T", bound=object)
-EMPTY_DICT: Dict = {}
+EMPTY_DICT: dict = {}
 
 
 class FieldInfo(NamedTuple):
     name: str
     init: bool
-    metadata: Dict[Any, Any]
+    metadata: dict[Any, Any]
     default: Any
     default_factory: Any
 
@@ -52,13 +39,13 @@ class AnyElement(BaseModel):
     :param attributes: The element's key-value attribute mappings.
     """
 
-    qname: Optional[str] = field(default=None)
-    text: Optional[str] = field(default=None)
-    tail: Optional[str] = field(default=None)
-    children: List[object] = field(
+    qname: str | None = field(default=None)
+    text: str | None = field(default=None)
+    tail: str | None = field(default=None)
+    children: list[object] = field(
         default_factory=list, metadata={"type": XmlType.WILDCARD}
     )
-    attributes: Dict[str, str] = field(
+    attributes: dict[str, str] = field(
         default_factory=dict, metadata={"type": XmlType.ATTRIBUTES}
     )
 
@@ -76,16 +63,16 @@ class DerivedElement(BaseModel, Generic[T]):
 
     qname: str
     value: T
-    type: Optional[str] = None
+    type: str | None = None
 
 
 class Pydantic(Dataclasses):
     @property
-    def any_element(self) -> Type:
+    def any_element(self) -> type:
         return AnyElement
 
     @property
-    def derived_element(self) -> Type:
+    def derived_element(self) -> type:
         return DerivedElement
 
     def is_model(self, obj: Any) -> bool:

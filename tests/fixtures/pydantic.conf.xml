@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<Config xmlns="http://pypi.org/project/xsdata" version="22.3">
+<Config xmlns="http://pypi.org/project/xsdata" version="26.10">
   <Output maxLineLength="79">
     <Package>tests.fixtures.po.models</Package>
-    <Format repr="true" eq="true" order="false" unsafeHash="false" frozen="false" slots="true" kwOnly="true">pydantic</Format>
+    <Format repr="true" eq="true" order="false" unsafeHash="false" frozen="false" slots="true">pydantic</Format>
     <Structure>single-package</Structure>
     <DocstringStyle>reStructuredText</DocstringStyle>
     <RelativeImports>false</RelativeImports>
     <CompoundFields defaultName="choice" forceDefaultName="false">false</CompoundFields>
-    <PostponedAnnotations>false</PostponedAnnotations>
     <UnnestClasses>false</UnnestClasses>
   </Output>
   <Conventions>

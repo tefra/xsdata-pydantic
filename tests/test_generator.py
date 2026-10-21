@@ -23,6 +23,7 @@ class PydanticGeneratorTests(FactoryTestCase):
         result = runner.invoke(
             cli,
             [
+                "generate",
                 str(schema),
                 "--package",
                 "tests.fixtures.po.models",

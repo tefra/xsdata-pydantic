@@ -2,6 +2,9 @@
 requires = ["setuptools>=61.2"]
 build-backend = "setuptools.build_meta"
 
+[tool.setuptools.packages.find]
+include = ["xsdata_pydantic*"]
+
 [project]
 name = "xsdata_pydantic"
 description = "xsdata pydantic plugin"
@@ -14,21 +17,21 @@ classifiers = [
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.8",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Python :: Implementation :: PyPy",
     "Topic :: Software Development :: Code Generators",
     "Topic :: Text Processing :: Markup :: XML",
 ]
 keywords = ["xsd", "wsdl", "schema", "dtd", "binding", "xml", "json", "dataclasses", "generator", "cli", "pydantic"]
-requires-python = ">=3.8"
+requires-python = ">=3.11"
 dependencies = [
     "pydantic>=2.6",
-    "xsdata>=24.5",
+    "xsdata>=26.10",
 ]
 dynamic = ["version"]
 
@@ -43,13 +46,13 @@ Documentation = "https://xsdata-pydantic.readthedocs.io/"
 Changelog = "https://xsdata-pydantic.readthedocs.io/en/latest/changelog.html"
 
 [project.entry-points]
-"xsdata.plugins.cli" = {xsdata_attrs = "xsdata_pydantic.hooks.cli"}
+"xsdata.plugins.cli" = {xsdata_pydantic = "xsdata_pydantic.hooks.cli"}
 
 [project.entry-points."xsdata.plugins.class_types"]
 xsdata_pydantic = "xsdata_pydantic.hooks.class_type"
 
 [project.optional-dependencies]
-cli = ["xsdata[cli]>=24.5"]
+cli = ["xsdata[cli]>=26.10"]
 docs = [
     "mkdocs",
     "mkdocs-gen-files",
@@ -76,6 +79,16 @@ license-files = ["LICENSE"]
 
 [tool.setuptools.dynamic]
 version = {attr = "xsdata_pydantic.__version__"}
+
+[tool.ruff]
+target-version = "py311"
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "F", "UP", "B", "I", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]
 
 [tool.doc8]
 max-line-length = 88
