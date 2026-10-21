@@ -1,4 +1,4 @@
-from xsdata.codegen.models import Attr, Class
+from xsdata.codegen.models import Class
 from xsdata.formats.dataclass.filters import Filters
 from xsdata.formats.dataclass.generator import DataclassGenerator
 from xsdata.models.config import GeneratorConfig
@@ -28,23 +28,6 @@ class PydanticFilters(Filters):
 
         if not obj.extensions:
             result.insert(0, "BaseModel")
-        return result
-
-    def field_definition(
-        self,
-        obj: Class,
-        attr: Attr,
-        parent_namespace: str | None,
-    ) -> str:
-        """Return the field definition with any extra metadata."""
-
-        result = super().field_definition(obj, attr, parent_namespace)
-
-        if attr.is_prohibited:
-            result = result.replace("init=False", "exclude=True, default=None")
-        elif attr.fixed:
-            result = result.replace("init=False", "const=True")
-
         return result
 
     @classmethod

@@ -86,7 +86,7 @@ class Pydantic(Dataclasses):
 
             yield FieldInfo(
                 name=name,
-                init=False if info.init_var is False else True,
+                init=info.init is not False,
                 metadata=metadata,
                 default=info.default
                 if info.default is not PydanticUndefined
