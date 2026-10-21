@@ -1,14 +1,11 @@
-from collections.abc import Callable, Iterator
+from collections.abc import Iterator
 from dataclasses import MISSING
 from typing import Any, Generic, NamedTuple, TypeVar
-from xml.etree.ElementTree import QName
 
 from pydantic import BaseModel
-from pydantic_core import PydanticUndefined, core_schema
-from xsdata.formats.converter import converter
+from pydantic_core import PydanticUndefined
 from xsdata.formats.dataclass.compat import Dataclasses, class_types
 from xsdata.formats.dataclass.models.elements import XmlType
-from xsdata.models.datatype import XmlDate, XmlDateTime, XmlDuration, XmlPeriod, XmlTime
 
 from xsdata_pydantic.fields import field
 
@@ -98,26 +95,3 @@ class Pydantic(Dataclasses):
 
 
 class_types.register("pydantic", Pydantic())
-
-
-def set_validator(data_type: Any):
-    def validator(
-        cls: Any,
-        _source_type: Any,
-        _handler: Callable[[Any], core_schema.CoreSchema],
-    ) -> core_schema.CoreSchema:
-        conv = converter.type_converter(data_type)
-        return core_schema.json_or_python_schema(
-            json_schema=core_schema.no_info_plain_validator_function(conv.deserialize),
-            python_schema=core_schema.is_instance_schema(data_type),
-            serialization=core_schema.plain_serializer_function_ser_schema(
-                conv.serialize
-            ),
-        )
-
-    setattr(data_type, "__get_pydantic_core_schema__", classmethod(validator))  # noqa
-
-
-types = [XmlDate, XmlDateTime, XmlTime, XmlDuration, XmlPeriod, QName]
-for tp in types:
-    set_validator(tp)
