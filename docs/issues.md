@@ -11,21 +11,22 @@ xsdata SOURCE --unnest-classes --output pydantic
 
 ## Missing Validators
 
-This plugin will register all the custom validators for the xsdata builtin types like
-XmlDuration or XmlDate, but it's important to load the plugin before using the models,
-otherwise you will get an error like this
+The plugin registers the pydantic validators for the xsdata builtin types like
+XmlDuration or XmlDate, when any `xsdata_pydantic` module is imported. The generated
+models import `xsdata_pydantic.fields`, so they always have them.
 
-Loading a serializer or parser is enough for the hook to run.
+Hand-written models need to import the plugin before using these types.
 
 ```python
-from pydantic.dataclasses import dataclass
+from pydantic import BaseModel
 from xsdata.models.datatype import XmlDuration
-# import serializer to trigger the xsdata hook to register the validators
-from xsdata_pydantic.bindings import XmlSerializer
 
-@dataclass
-class DurationRangeMatcherType:
+import xsdata_pydantic  # noqa: F401 registers the validators
+
+
+class DurationRangeMatcherType(BaseModel):
     begin: XmlDuration
+
 
 print(DurationRangeMatcherType(begin=XmlDuration("PT3S")))
 ```

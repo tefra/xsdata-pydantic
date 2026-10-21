@@ -1,3 +1,5 @@
+import subprocess
+import sys
 from dataclasses import MISSING
 from unittest import TestCase
 
@@ -15,6 +17,17 @@ class PydanticTests(TestCase):
 
     def test_class_type(self):
         self.assertIsInstance(self.class_type, Pydantic)
+
+    def test_import_compat_first(self):
+        script = (
+            "import xsdata_pydantic.compat\n"
+            "from xsdata.formats.dataclass.compat import class_types\n"
+            "print(type(class_types.get_type('pydantic')).__name__)"
+        )
+        result = subprocess.run(
+            [sys.executable, "-c", script], capture_output=True, text=True, check=True
+        )
+        self.assertEqual("Pydantic\n", result.stdout)
 
     def test_property_any_element(self):
         self.assertIs(self.class_type.any_element, AnyElement)
