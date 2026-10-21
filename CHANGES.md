@@ -2,6 +2,7 @@
 
 - Support xsdata 26.10 and drop support for Python < 3.11
 - Fix fixed and prohibited fields, they are now excluded from init
+- Fix fields named after BaseModel attributes, e.g. `register`, `validate`
 - Fix circular import when importing `xsdata_pydantic.compat` first
 - Register the xsdata data types on any `xsdata_pydantic` import
 

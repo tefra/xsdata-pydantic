@@ -6,7 +6,7 @@ from xsdata.cli import cli
 from xsdata.models.config import GeneratorConfig
 from xsdata.utils.testing import FactoryTestCase
 
-from xsdata_pydantic.generator import PydanticGenerator
+from xsdata_pydantic.generator import PydanticFilters, PydanticGenerator
 
 
 class PydanticGeneratorTests(FactoryTestCase):
@@ -37,3 +37,16 @@ class PydanticGeneratorTests(FactoryTestCase):
         )
 
         self.assertIsNone(result.exception)
+
+
+class PydanticFiltersTests(FactoryTestCase):
+    def setUp(self):
+        super().setUp()
+        self.filters = PydanticFilters(GeneratorConfig())
+
+    def test_field_name(self):
+        self.assertEqual("register_value", self.filters.field_name("register", "A"))
+        self.assertEqual("mro_value", self.filters.field_name("mro", "A"))
+        self.assertEqual("validate_value", self.filters.field_name("validate", "A"))
+        self.assertEqual("model", self.filters.field_name("model", "A"))
+        self.assertEqual("for_value", self.filters.field_name("for", "A"))

@@ -1,10 +1,14 @@
+from pydantic import BaseModel
 from xsdata.codegen.models import Class
 from xsdata.formats.dataclass.filters import Filters
 from xsdata.formats.dataclass.generator import DataclassGenerator
 from xsdata.models.config import GeneratorConfig
-from xsdata.utils.text import stop_words
 
-stop_words.update(["validate"])
+reserved_names = {
+    name
+    for name in (*dir(BaseModel), *dir(type(BaseModel)))
+    if not name.startswith("_")
+}
 
 
 class PydanticGenerator(DataclassGenerator):
@@ -19,6 +23,20 @@ class PydanticFilters(Filters):
     def __init__(self, config: GeneratorConfig):
         super().__init__(config)
         self.default_class_annotation = None
+
+    def field_name(self, name: str, class_name: str) -> str:
+        """Field name filter.
+
+        Suffix names that clash with the BaseModel or its metaclass
+        attributes, e.g. `register` from ABCMeta. Subclasses resolve
+        inherited fields with getattr, which returns the clashing
+        attribute instead of the field.
+        """
+        result = super().field_name(name, class_name)
+        if result in reserved_names:
+            return super().field_name(f"{name}_{self.field_safe_prefix}", class_name)
+
+        return result
 
     def post_meta_hook(self, obj: Class) -> str | None:
         return "model_config = ConfigDict(defer_build=True)"
