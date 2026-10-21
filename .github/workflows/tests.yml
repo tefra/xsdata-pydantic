@@ -45,9 +45,12 @@ jobs:
           - { name: "Autosar", id: "autosar" }
           - { name: "BPMN", id: "bpmn" }
           - { name: "Common Types", id: "common-types" }
+          - { name: "Crossref Metadata", id: "crossref" }
           - { name: "DateX II", id: "datexii" }
           - { name: "EWP", id: "ewp" }
           - { name: "Generali", id: "generali", skip_mypy: true }
+          - { name: "IPXACT", id: "ipxact" }
+          - { name: "NeTEx", id: "netex" }
           - { name: "NPO API", id: "npo" }
           - { name: "ReqIF", id: "reqif" }
           - { name: "Sabre", id: "sabre" }
@@ -64,7 +67,7 @@ jobs:
         with:
           repository: tefra/xsdata-samples
           ref: main
-          submodules: true
+          submodules: recursive
           path: xsdata-samples
       - name: Set up Python ${{ matrix.python }}
         uses: actions/setup-python@v7
@@ -84,6 +87,36 @@ jobs:
         if: matrix.collection.skip_mypy != true
         working-directory: ./xsdata-samples
         run: invoke ${{ matrix.collection.id }}.mypy
+  w3c-tests:
+    name: W3C Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: tefra/xsdata-w3c-tests
+          ref: main
+          submodules: true
+          path: w3c-tests
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip setuptools pytest pytest-xdist xmlschema
+          python -m pip install .[lxml,cli]
+      # Pydantic rejects two instances that don't match the generated types,
+      # dataclasses don't validate types, so they pass there:
+      # targetNS00101m binds a roman numeral to a decimal field and sg/upa2
+      # binds text to an integer element.
+      - name: Test
+        working-directory: ./w3c-tests
+        run: |
+          pytest -n auto --mode=build --output-format=pydantic tests
+          pytest -n auto --mode=xsd --output-format=pydantic tests \
+            --deselect tests/test_sun_meta_543.py::test_targetns00101m_target_ns00101m1_p_243 \
+            --deselect tests/test_wg_meta_20.py::test_sg_abstract_upa2_e1bis_xml
   pre-commit:
     name: Pre-commit Hooks
     runs-on: ubuntu-latest

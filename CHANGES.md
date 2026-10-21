@@ -8,6 +8,7 @@
 - Generated models extend `xsdata_pydantic.models.BaseModel`, which accepts derived
   elements with an xsi:type that is not a subclass of the field type
 - Register the xsdata data types on any `xsdata_pydantic` import
+- Run the samples and W3C suites in CI
 
 ## 24.5 (2024-05-08)
 
