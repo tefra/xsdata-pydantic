@@ -1,9 +1,10 @@
-from pydantic import BaseModel
 from xsdata.codegen.models import Class
 from xsdata.codegen.resolver import DependenciesResolver
 from xsdata.formats.dataclass.filters import Filters
 from xsdata.formats.dataclass.generator import DataclassGenerator
 from xsdata.models.config import GeneratorConfig
+
+from xsdata_pydantic.models import BaseModel
 
 reserved_names = {
     name
@@ -113,10 +114,8 @@ class PydanticFilters(Filters):
             {
                 "dataclasses": {},
                 "xsdata_pydantic.fields": {"field": [" = field("]},
-                "pydantic": {
-                    "BaseModel": ["(BaseModel"],
-                    "ConfigDict": ["model_config = ConfigDict("],
-                },
+                "pydantic": {"ConfigDict": ["model_config = ConfigDict("]},
+                "xsdata_pydantic.models": {"BaseModel": ["(BaseModel"]},
             }
         )
 
