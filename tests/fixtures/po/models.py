@@ -46,7 +46,7 @@ class Usaddress(BaseModel):
         }
     )
     country: str = field(
-        const=True,
+        init=False,
         default="US",
         metadata={
             "type": "Attribute",
