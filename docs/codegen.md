@@ -6,7 +6,7 @@ are available. You only need to specify **pydantic** as the output format
 ## Example from Schema
 
 ```console
-$ xsdata tests/fixtures/schemas/po.xsd --output pydantic --package tests.fixtures.po.models --structure-style single-package
+$ xsdata generate tests/fixtures/schemas/po.xsd --output pydantic --package tests.fixtures.po.models --structure-style single-package
 Parsing schema po.xsd
 Compiling schema po.xsd
 Builder: 6 main and 1 inner classes
@@ -19,7 +19,7 @@ Generating package: tests.fixtures.po.models
 ## Example with config
 
 ```console
-$ xsdata tests/fixtures/schemas/po.xsd --config tests/fixtures/pydantic.conf.xml
+$ xsdata generate tests/fixtures/schemas/po.xsd --config tests/fixtures/pydantic.conf.xml
 Parsing schema po.xsd
 Compiling schema po.xsd
 Builder: 6 main and 1 inner classes

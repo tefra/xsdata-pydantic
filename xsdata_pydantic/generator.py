@@ -1,8 +1,4 @@
-from typing import Dict
-from typing import List
-from typing import Optional
-
-from xsdata.codegen.models import Class, Attr
+from xsdata.codegen.models import Attr, Class
 from xsdata.formats.dataclass.filters import Filters
 from xsdata.formats.dataclass.generator import DataclassGenerator
 from xsdata.models.config import GeneratorConfig
@@ -21,14 +17,13 @@ class PydanticGenerator(DataclassGenerator):
 
 class PydanticFilters(Filters):
     def __init__(self, config: GeneratorConfig):
-        config.output.format.kw_only = True
         super().__init__(config)
         self.default_class_annotation = None
 
-    def post_meta_hook(self, obj: Class) -> Optional[str]:
+    def post_meta_hook(self, obj: Class) -> str | None:
         return "model_config = ConfigDict(defer_build=True)"
 
-    def class_bases(self, obj: Class, class_name: str) -> List[str]:
+    def class_bases(self, obj: Class, class_name: str) -> list[str]:
         result = super().class_bases(obj, class_name)
 
         if not obj.extensions:
@@ -39,7 +34,7 @@ class PydanticFilters(Filters):
         self,
         obj: Class,
         attr: Attr,
-        parent_namespace: Optional[str],
+        parent_namespace: str | None,
     ) -> str:
         """Return the field definition with any extra metadata."""
 
@@ -53,7 +48,7 @@ class PydanticFilters(Filters):
         return result
 
     @classmethod
-    def build_import_patterns(cls) -> Dict[str, Dict]:
+    def build_import_patterns(cls) -> dict[str, dict]:
         patterns = super().build_import_patterns()
         patterns.update(
             {
@@ -61,7 +56,6 @@ class PydanticFilters(Filters):
                 "xsdata_pydantic.fields": {"field": [" = field("]},
                 "pydantic": {
                     "BaseModel": ["(BaseModel"],
-                    "Field": [" Field("],
                     "ConfigDict": ["model_config = ConfigDict("],
                 },
             }
