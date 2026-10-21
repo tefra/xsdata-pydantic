@@ -5,6 +5,8 @@
 - Fix fields named after BaseModel attributes, e.g. `register`, `validate`
 - Fix subclasses of models with circular references in other modules
 - Fix circular import when importing `xsdata_pydantic.compat` first
+- Generated models extend `xsdata_pydantic.models.BaseModel`, which accepts derived
+  elements with an xsi:type that is not a subclass of the field type
 - Register the xsdata data types on any `xsdata_pydantic` import
 
 ## 24.5 (2024-05-08)
