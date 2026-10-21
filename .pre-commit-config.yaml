@@ -18,7 +18,7 @@ repos:
     rev: v2.4.0
     hooks:
       - id: mypy
-        files: ^(xsdata/)
+        files: ^(xsdata_pydantic/)
         additional_dependencies:
           - pydantic
           - xsdata
