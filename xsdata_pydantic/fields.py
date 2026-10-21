@@ -1,25 +1,45 @@
-from collections.abc import Callable
+from collections.abc import Mapping
+from dataclasses import dataclass
+from types import MappingProxyType
 from typing import Any
 
-from pydantic import fields
-from pydantic_core import PydanticUndefined
+from pydantic import Field
+from pydantic.fields import FieldInfo
 
 
-class FieldInfo(fields.FieldInfo):
-    __slots__ = ("xsdata_metadata",)
+@dataclass(frozen=True)
+class XmlMetadata:
+    """The xsdata field metadata.
 
-    def __init__(self, metadata: dict[str, Any] | None, **kwargs: Any):
-        super().__init__(**kwargs)
-        self.xsdata_metadata = metadata
+    Pydantic keeps unknown objects in the field info metadata list
+    and ignores them during validation, so the field metadata
+    survives model inheritance and rebuilds.
+
+    Args:
+        values: The xsdata field metadata mapping
+    """
+
+    values: MappingProxyType[str, Any]
 
 
-def field(
-    metadata: dict[str, Any] | None = None,
-    *,
-    default: Any = PydanticUndefined,
-    default_factory: Callable[[], Any] | None = PydanticUndefined,
-    **kwargs: Any,
-) -> Any:
-    return FieldInfo(
-        metadata=metadata, default=default, default_factory=default_factory, **kwargs
-    )
+def field(metadata: Mapping[str, Any] | None = None, **kwargs: Any) -> Any:
+    """Create a pydantic field with the xsdata field metadata.
+
+    Args:
+        metadata: The xsdata field metadata mapping
+        **kwargs: The pydantic field arguments
+    """
+    info = Field(**kwargs)
+    if metadata:
+        info.metadata.append(XmlMetadata(MappingProxyType(dict(metadata))))
+
+    return info
+
+
+def get_metadata(info: FieldInfo) -> MappingProxyType[str, Any]:
+    """Return the xsdata field metadata of the pydantic field info."""
+    for item in info.metadata:
+        if isinstance(item, XmlMetadata):
+            return item.values
+
+    return MappingProxyType({})

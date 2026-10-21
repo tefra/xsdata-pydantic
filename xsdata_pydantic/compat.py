@@ -1,22 +1,23 @@
 from collections.abc import Iterator
-from dataclasses import MISSING
-from typing import Any, Generic, NamedTuple, TypeVar
+from dataclasses import MISSING, dataclass
+from types import MappingProxyType
+from typing import Any, Generic, TypeVar
 
 from pydantic import BaseModel
 from pydantic_core import PydanticUndefined
 from xsdata.formats.dataclass.compat import Dataclasses, class_types
 from xsdata.formats.dataclass.models.elements import XmlType
 
-from xsdata_pydantic.fields import field
+from xsdata_pydantic.fields import field, get_metadata
 
 T = TypeVar("T", bound=object)
-EMPTY_DICT: dict = {}
 
 
-class FieldInfo(NamedTuple):
+@dataclass(slots=True)
+class FieldInfo:
     name: str
     init: bool
-    metadata: dict[Any, Any]
+    metadata: MappingProxyType[Any, Any]
     default: Any
     default_factory: Any
 
@@ -79,12 +80,10 @@ class Pydantic(Dataclasses):
 
     def get_fields(self, obj: Any) -> Iterator[FieldInfo]:
         for name, info in obj.model_fields.items():
-            metadata = getattr(info, "xsdata_metadata", None) or EMPTY_DICT
-
             yield FieldInfo(
                 name=name,
                 init=info.init is not False,
-                metadata=metadata,
+                metadata=get_metadata(info),
                 default=info.default
                 if info.default is not PydanticUndefined
                 else MISSING,

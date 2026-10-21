@@ -2,7 +2,7 @@ from xsdata.codegen.models import Class
 from xsdata.codegen.resolver import DependenciesResolver
 from xsdata.formats.dataclass.filters import Filters
 from xsdata.formats.dataclass.generator import DataclassGenerator
-from xsdata.models.config import GeneratorConfig
+from xsdata.models.config import GeneratorConfig, OutputFormat
 
 from xsdata_pydantic.models import BaseModel
 
@@ -79,9 +79,10 @@ class PydanticGenerator(DataclassGenerator):
 
 
 class PydanticFilters(Filters):
-    def __init__(self, config: GeneratorConfig):
-        super().__init__(config)
-        self.default_class_annotation = None
+    @classmethod
+    def build_class_annotation(cls, fmt: OutputFormat) -> str:
+        """Pydantic models don't need a class decorator."""
+        return ""
 
     def field_name(self, name: str, class_name: str) -> str:
         """Field name filter.
