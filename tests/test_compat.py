@@ -1,5 +1,6 @@
 import subprocess
 import sys
+import warnings
 from dataclasses import MISSING
 from unittest import TestCase
 
@@ -65,4 +66,10 @@ class PydanticTests(TestCase):
                 default_factory=list,
             ),
         ]
+        self.assertEqual(expected, result)
+
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            result = list(self.class_type.get_fields(Model(name="a")))
+
         self.assertEqual(expected, result)

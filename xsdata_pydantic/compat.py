@@ -79,7 +79,8 @@ class Pydantic(Dataclasses):
         return issubclass(clazz, BaseModel)
 
     def get_fields(self, obj: Any) -> Iterator[FieldInfo]:
-        for name, info in obj.model_fields.items():
+        clazz = type(obj) if isinstance(obj, BaseModel) else obj
+        for name, info in clazz.model_fields.items():
             yield FieldInfo(
                 name=name,
                 init=info.init is not False,
