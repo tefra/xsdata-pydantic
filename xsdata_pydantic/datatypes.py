@@ -17,10 +17,15 @@ def set_validator(data_type: Any):
     ) -> core_schema.CoreSchema:
         conv = converter.type_converter(data_type)
         return core_schema.json_or_python_schema(
-            json_schema=core_schema.no_info_plain_validator_function(conv.deserialize),
+            json_schema=core_schema.chain_schema(
+                [
+                    core_schema.str_schema(),
+                    core_schema.no_info_plain_validator_function(conv.deserialize),
+                ]
+            ),
             python_schema=core_schema.is_instance_schema(data_type),
             serialization=core_schema.plain_serializer_function_ser_schema(
-                conv.serialize
+                conv.serialize, return_schema=core_schema.str_schema()
             ),
         )
 
