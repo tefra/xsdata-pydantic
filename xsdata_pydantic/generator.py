@@ -2,7 +2,7 @@ from xsdata.codegen.models import Class
 from xsdata.codegen.resolver import DependenciesResolver
 from xsdata.formats.dataclass.filters import Filters
 from xsdata.formats.dataclass.generator import DataclassGenerator
-from xsdata.models.config import GeneratorConfig, OutputFormat
+from xsdata.models.config import ExtensionType, GeneratorConfig, OutputFormat
 
 from xsdata_pydantic.models import BaseModel
 
@@ -102,10 +102,21 @@ class PydanticFilters(Filters):
         return "model_config = ConfigDict(defer_build=True)"
 
     def class_bases(self, obj: Class, class_name: str) -> list[str]:
-        result = super().class_bases(obj, class_name)
+        """Class bases filter.
 
-        if not obj.extensions:
-            result.insert(0, "BaseModel")
+        Classes without extensions extend the BaseModel, after the
+        prepended class extensions and before the appended ones.
+        """
+        result = super().class_bases(obj, class_name)
+        if obj.extensions:
+            return result
+
+        prepended = {
+            ext.func_name
+            for ext in self.extensions[ExtensionType.CLASS]
+            if ext.prepend and ext.pattern.match(class_name)
+        }
+        result.insert(len(prepended), "BaseModel")
         return result
 
     @classmethod
@@ -116,7 +127,7 @@ class PydanticFilters(Filters):
                 "dataclasses": {},
                 "xsdata_pydantic.fields": {"field": [" = field("]},
                 "pydantic": {"ConfigDict": ["model_config = ConfigDict("]},
-                "xsdata_pydantic.models": {"BaseModel": ["(BaseModel"]},
+                "xsdata_pydantic.models": {"BaseModel": ["(BaseModel", ", BaseModel"]},
             }
         )
 
