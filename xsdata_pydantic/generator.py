@@ -84,6 +84,18 @@ class PydanticFilters(Filters):
         """Pydantic models don't need a class decorator."""
         return ""
 
+    def class_name(self, name: str) -> str:
+        """Class name filter.
+
+        Suffix the `Config` name, pydantic rejects inner classes named
+        `Config` next to the `model_config`.
+        """
+        result = super().class_name(name)
+        if result == "Config":
+            return super().class_name(f"{name}_{self.class_safe_prefix}")
+
+        return result
+
     def field_name(self, name: str, class_name: str) -> str:
         """Field name filter.
 

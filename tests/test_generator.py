@@ -110,6 +110,10 @@ class PydanticFiltersTests(FactoryTestCase):
         super().setUp()
         self.filters = PydanticFilters(GeneratorConfig())
 
+    def test_class_name(self):
+        self.assertEqual("ConfigType", self.filters.class_name("config"))
+        self.assertEqual("Configs", self.filters.class_name("configs"))
+
     def test_field_name(self):
         self.assertEqual("register_value", self.filters.field_name("register", "A"))
         self.assertEqual("mro_value", self.filters.field_name("mro", "A"))
