@@ -18,3 +18,10 @@ class DatatypesTests(TestCase):
         self.assertEqual(XmlDuration("P1D"), obj.duration)
         self.assertEqual(QName("{a}b"), obj.qname)
         self.assertEqual('{"duration":"P1D","qname":"{a}b"}', obj.model_dump_json())
+
+        for mode in ("validation", "serialization"):
+            schema = Model.model_json_schema(mode=mode)
+            self.assertEqual(
+                {"title": "Duration", "type": "string"},
+                schema["properties"]["duration"],
+            )

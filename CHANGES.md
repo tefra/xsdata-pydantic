@@ -9,6 +9,7 @@
   elements with an xsi:type that is not a subclass of the field type
 - Register the xsdata data types on any `xsdata_pydantic` import
 - Fix prepended class extensions, they now come before the BaseModel
+- Fix JSON schema generation for the xsdata data types, e.g. `XmlDateTime`
 - Fix pydantic 2.11 deprecation warning for `model_fields` on serialization
 - Run the samples and W3C suites in CI
 
