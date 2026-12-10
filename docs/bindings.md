@@ -15,7 +15,7 @@ also acts as a compatibility layer between dataclasses and pydantic models.
 >>> from xsdata.formats.dataclass.serializers import JsonSerializer
 >>> from xsdata.formats.dataclass.context import XmlContext
 ...
->>> context = XmlContext(class_type="pydantic")  # Specify class type attrs
+>>> context = XmlContext(class_type="pydantic")  # Specify class type pydantic
 >>> xml_parser = XmlParser(context=context)
 >>> xml_serializer = XmlSerializer(context=context)
 >>> json_parser = JsonParser(context=context)
@@ -25,7 +25,7 @@ also acts as a compatibility layer between dataclasses and pydantic models.
 ## Binding Shortcuts
 
 For convenience this plugin comes with subclasses for all the xsdata binding modules
-with the attrs context auto initialized.
+with the pydantic context auto initialized.
 
 ```python
 >>> from xsdata_pydantic.bindings import XmlContext

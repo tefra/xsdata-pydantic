@@ -6,8 +6,16 @@ If you get value errors or forward reference errors, try to generate your models
 the flag `--unnest-classes`. This will move all nested classes to the root level.
 
 ```console
-xsdata SOURCE --unnest-classes --output pydantic
+xsdata generate SOURCE --unnest-classes --output pydantic
 ```
+
+## Renamed Fields and Classes
+
+The generator suffixes names that clash with pydantic, the xml names stay the same.
+
+- Fields named after `BaseModel` attributes, e.g. `register` becomes `register_value`
+- Classes named `Config`, which pydantic rejects next to `model_config`, become
+  `ConfigType`
 
 ## Missing Validators
 
