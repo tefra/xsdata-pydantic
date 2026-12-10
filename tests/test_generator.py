@@ -6,7 +6,7 @@ from click.testing import CliRunner
 from xsdata.cli import cli
 from xsdata.codegen.resolver import DependenciesResolver
 from xsdata.formats.dataclass.generator import DataclassGenerator
-from xsdata.models.config import GeneratorConfig
+from xsdata.models.config import ExtensionType, GeneratorConfig, GeneratorExtension
 from xsdata.utils.testing import (
     AttrFactory,
     AttrTypeFactory,
@@ -116,3 +116,23 @@ class PydanticFiltersTests(FactoryTestCase):
         self.assertEqual("validate_value", self.filters.field_name("validate", "A"))
         self.assertEqual("model", self.filters.field_name("model", "A"))
         self.assertEqual("for_value", self.filters.field_name("for", "A"))
+
+    def test_class_bases(self):
+        etp = ExtensionType.CLASS
+        self.filters.extensions[etp] = [
+            GeneratorExtension(
+                type=etp, class_name="A", import_string="m.First", prepend=True
+            ),
+            GeneratorExtension(
+                type=etp, class_name="A", import_string="m.Last", prepend=False
+            ),
+        ]
+        obj = ClassFactory.create()
+
+        self.assertEqual(
+            ["First", "BaseModel", "Last"], self.filters.class_bases(obj, "A")
+        )
+        self.assertEqual(["BaseModel"], self.filters.class_bases(obj, "B"))
+
+        obj.extensions = [ExtensionFactory.reference("c")]
+        self.assertEqual(["C"], self.filters.class_bases(obj, "A"))
