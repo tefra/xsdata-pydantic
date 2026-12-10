@@ -1,6 +1,6 @@
-## 26.10 (unreleased)
+## 26.12 (2026-12-13)
 
-- Support xsdata 26.10 and drop support for Python < 3.11
+- Support xsdata 26.11 and drop support for Python < 3.11
 - Fix fixed and prohibited fields, they are now excluded from init
 - Fix fields named after BaseModel attributes, e.g. `register`, `validate`
 - Fix subclasses of models with circular references in other modules
