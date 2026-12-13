@@ -31,7 +31,7 @@ keywords = ["xsd", "wsdl", "schema", "dtd", "binding", "xml", "json", "dataclass
 requires-python = ">=3.11"
 dependencies = [
     "pydantic>=2.6",
-    "xsdata>=26.10",
+    "xsdata>=26.11",
 ]
 dynamic = ["version"]
 
@@ -52,7 +52,7 @@ Changelog = "https://xsdata-pydantic.readthedocs.io/en/latest/changelog.html"
 xsdata_pydantic = "xsdata_pydantic.hooks.class_type"
 
 [project.optional-dependencies]
-cli = ["xsdata[cli]>=26.10"]
+cli = ["xsdata[cli]>=26.11"]
 docs = [
     "mkdocs",
     "mkdocs-gen-files",

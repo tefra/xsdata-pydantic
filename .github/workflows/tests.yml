@@ -7,6 +7,11 @@ on:
   pull_request:
     branches: [ main ]
 
+# A new push to a PR cancels its running checks; every push to main runs in full
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
 jobs:
   tests:
     name: Python ${{ matrix.python }}
@@ -18,75 +23,82 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Set up Python ${{ matrix.python }}
-        uses: actions/setup-python@v7
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ matrix.python }}
+          activate-environment: true
+          enable-cache: true
       - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip setuptools
-          python -m pip install .[lxml,cli,test,soap]
+        run: uv pip install .[lxml,cli,test,soap]
       - name: Test
         run: |
           pytest --cov=./xsdata_pydantic --cov-report=xml --cov-branch
       - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v7
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           fail_ci_if_error: true
-  sample-tests:
-    name: Python ${{ matrix.python }} - ${{ matrix.collection.name }}
+  samples-suites:
+    name: Samples Suites
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        python: [ "3.13" ]
-        collection:
-          - { name: "Amadeus", id: "amadeus" }
-          - { name: "Autosar", id: "autosar" }
-          - { name: "BPMN", id: "bpmn" }
-          - { name: "Common Types", id: "common-types" }
-          - { name: "Crossref Metadata", id: "crossref" }
-          - { name: "DateX II", id: "datexii" }
-          - { name: "EWP", id: "ewp" }
-          - { name: "Generali", id: "generali", skip_mypy: true }
-          - { name: "IPXACT", id: "ipxact" }
-          - { name: "NeTEx", id: "netex" }
-          - { name: "NPO API", id: "npo" }
-          - { name: "ReqIF", id: "reqif" }
-          - { name: "Sabre", id: "sabre" }
-          - { name: "Sdmx-ml", id: "sdmx-ml", skip_mypy: true }
-          - { name: "SpaceX", id: "spacex" }
-          - { name: "TPDB", id: "tpdb" }
-          - { name: "Travelport", id: "travelport" }
-          - { name: "UBL", id: "ubl" }
-          - { name: "Voko", id: "voko" }
-          - { name: "XCBL", id: "xcbl" }
+    outputs:
+      suites: ${{ steps.list.outputs.suites }}
     steps:
-      - uses: actions/checkout@v7
       - uses: actions/checkout@v7
         with:
           repository: tefra/xsdata-samples
           ref: main
-          submodules: recursive
-          path: xsdata-samples
-      - name: Set up Python ${{ matrix.python }}
-        uses: actions/setup-python@v7
-        with:
-          python-version: ${{ matrix.python }}
-      - name: Install dependencies
+          persist-credentials: false
+      - name: List suites
+        id: list
         run: |
-          pip install -r ./xsdata-samples/requirements.txt
-          pip install .[cli,test]
-      - name: Generate Code
-        working-directory: ./xsdata-samples
-        run: invoke ${{ matrix.collection.id }}.build --output-format=pydantic
-      - name: Run Tests
-        working-directory: ./xsdata-samples
-        run: invoke ${{ matrix.collection.id }}.test --output-format=pydantic
-      - name: Run mypy
-        if: matrix.collection.skip_mypy != true
-        working-directory: ./xsdata-samples
-        run: invoke ${{ matrix.collection.id }}.mypy
+          python - <<'EOF' >> "$GITHUB_OUTPUT"
+          import ast, json
+
+          # SUITES in tasks.py is the source of truth for the suite names
+          tree = ast.parse(open("tasks.py").read())
+          for node in tree.body:
+              if isinstance(node, ast.Assign) and node.targets[0].id == "SUITES":
+                  print(f"suites={json.dumps(list(ast.literal_eval(node.value)))}")
+          EOF
+  samples:
+    name: Samples ${{ matrix.suite }}
+    needs: samples-suites
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: ${{ fromJSON(needs.samples-suites.outputs.suites) }}
+    env:
+      SUITE: ${{ matrix.suite }}
+    steps:
+      # Sibling checkouts: nested under the plugin, pytest would pick up its pyproject.toml addopts
+      - uses: actions/checkout@v7
+        with:
+          path: xsdata-pydantic
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: tefra/xsdata-samples
+          ref: main
+          path: samples
+          persist-credentials: false
+      # Only the suite's own submodule; some .gitmodules urls use ssh
+      - name: Checkout suite submodules
+        run: >-
+          git -C samples -c url.https://github.com/.insteadOf=git@github.com:
+          submodule update --init --recursive --depth 1 -- "$SUITE"
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: '3.13'
+          activate-environment: true
+          enable-cache: true
+          cache-dependency-glob: samples/requirements.txt
+      - name: Install dependencies
+        run: uv pip install -r samples/requirements.txt ./xsdata-pydantic[cli,test]
+      - name: Build, test and mypy
+        working-directory: samples
+        run: invoke all --suite "$SUITE" --output-format pydantic
   w3c-tests:
     name: W3C Tests
     runs-on: ubuntu-latest
@@ -98,14 +110,13 @@ jobs:
           ref: main
           submodules: true
           path: w3c-tests
-      - name: Set up Python
-        uses: actions/setup-python@v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          python-version: "3.13"
+          python-version: '3.13'
+          activate-environment: true
+          enable-cache: true
       - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip setuptools pytest pytest-xdist xmlschema
-          python -m pip install .[lxml,cli]
+        run: uv pip install .[lxml,cli] pytest pytest-xdist xmlschema
       # Pydantic rejects two instances that don't match the generated types,
       # dataclasses don't validate types, so they pass there:
       # targetNS00101m binds a roman numeral to a decimal field and sg/upa2
@@ -123,10 +134,10 @@ jobs:
     steps:
     - uses: actions/checkout@v7
     - uses: actions/setup-python@v7
-    - uses: pre-commit/action@v3.0.1
+    - uses: pre-commit/action@2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd # v3.0.1
   check-package:
     name: Build & Inspect Package.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: hynek/build-and-inspect-python-package@v2
+      - uses: hynek/build-and-inspect-python-package@67230f7b8410ae0052b39c1efc89d89fff43ff10 # v3.0.2
