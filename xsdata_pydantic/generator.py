@@ -111,6 +111,9 @@ class PydanticFilters(Filters):
         return result
 
     def post_meta_hook(self, obj: Class) -> str | None:
+        if self.format.frozen:
+            return "model_config = ConfigDict(defer_build=True, frozen=True)"
+
         return "model_config = ConfigDict(defer_build=True)"
 
     def class_bases(self, obj: Class, class_name: str) -> list[str]:
