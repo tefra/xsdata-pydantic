@@ -120,17 +120,11 @@ jobs:
           enable-cache: true
       - name: Install dependencies
         run: uv pip install .[lxml,cli] pytest pytest-xdist xmlschema
-      # Pydantic rejects two instances that don't match the generated types,
-      # dataclasses don't validate types, so they pass there:
-      # targetNS00101m binds a roman numeral to a decimal field and sg/upa2
-      # binds text to an integer element.
       - name: Test
         working-directory: ./w3c-tests
         run: |
           pytest -n auto --mode=build --output-format=pydantic tests
-          pytest -n auto --mode=xsd --output-format=pydantic tests \
-            --deselect tests/test_sun_meta_543.py::test_targetns00101m_target_ns00101m1_p_243 \
-            --deselect tests/test_wg_meta_20.py::test_sg_abstract_upa2_e1bis_xml
+          pytest -n auto --mode=xsd --output-format=pydantic tests
   pre-commit:
     name: Pre-commit Hooks
     runs-on: ubuntu-latest
