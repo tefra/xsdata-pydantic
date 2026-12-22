@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61.2"]
+requires = ["setuptools>=77.0.0"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
@@ -9,10 +9,10 @@ include = ["xsdata_pydantic*"]
 name = "xsdata_pydantic"
 description = "xsdata pydantic plugin"
 authors = [{name = "Christodoulos Tsoulloftas", email = "chris@komposta.net"}]
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE"]
 classifiers = [
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
@@ -43,7 +43,7 @@ content-type = "text/markdown"
 Homepage = "https://github.com/tefra/xsdata-pydantic"
 Source = "https://github.com/tefra/xsdata-pydantic"
 Documentation = "https://xsdata-pydantic.readthedocs.io/"
-Changelog = "https://xsdata-pydantic.readthedocs.io/en/latest/changelog.html"
+Changelog = "https://xsdata-pydantic.readthedocs.io/en/latest/changelog/"
 
 [project.entry-points]
 "xsdata.plugins.cli" = {xsdata_pydantic = "xsdata_pydantic.hooks.cli"}
@@ -54,7 +54,7 @@ xsdata_pydantic = "xsdata_pydantic.hooks.class_type"
 [project.optional-dependencies]
 cli = ["xsdata[cli]>=26.11"]
 docs = [
-    "mkdocs",
+    "mkdocs<2",
     "mkdocs-gen-files",
     "mkdocs-literate-nav",
     "mkdocs-material",
@@ -66,7 +66,6 @@ docs = [
 lxml = ["lxml>=4.4.1"]
 soap = ["requests"]
 test = [
-    "codecov",
     "lxml",
     "pre-commit",
     "pytest",
@@ -75,7 +74,6 @@ test = [
 
 [tool.setuptools]
 include-package-data = true
-license-files = ["LICENSE"]
 
 [tool.setuptools.dynamic]
 version = {attr = "xsdata_pydantic.__version__"}
