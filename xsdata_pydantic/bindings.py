@@ -35,7 +35,7 @@ class XmlContext(context.XmlContext):
 
 @dataclass
 class XmlParser(parsers.XmlParser):
-    """Default Xml parser for attrs.
+    """Default Xml parser for pydantic models.
 
     Args:
         config: The parser config instance
@@ -51,7 +51,7 @@ class XmlParser(parsers.XmlParser):
 
 @dataclass
 class XmlSerializer(serializers.XmlSerializer):
-    """Xml serializer for attrs.
+    """Xml serializer for pydantic models.
 
     Args:
         config: The serializer config instance
@@ -64,7 +64,7 @@ class XmlSerializer(serializers.XmlSerializer):
 
 @dataclass
 class JsonParser(parsers.JsonParser):
-    """Json parser for attrs.
+    """Json parser for pydantic models.
 
     Args:
         config: Parser configuration
@@ -77,7 +77,7 @@ class JsonParser(parsers.JsonParser):
 
 @dataclass
 class DictDecoder(parsers.DictDecoder):
-    """Bind a dictionary or a list of dictionaries to attrs.
+    """Bind a dictionary or a list of dictionaries to pydantic models.
 
     Args:
         config: Parser configuration
@@ -89,7 +89,7 @@ class DictDecoder(parsers.DictDecoder):
 
 @dataclass
 class DictEncoder(serializers.DictEncoder):
-    """Bind a dictionary or a list of dictionaries to attrs.
+    """Bind a dictionary or a list of dictionaries to pydantic models.
 
     Args:
         config: Parser configuration
@@ -101,7 +101,7 @@ class DictEncoder(serializers.DictEncoder):
 
 @dataclass
 class JsonSerializer(serializers.JsonSerializer):
-    """Json serializer for attrs.
+    """Json serializer for pydantic models.
 
     Args:
         config: The serializer config instance
@@ -115,7 +115,7 @@ class JsonSerializer(serializers.JsonSerializer):
 
 @dataclass
 class UserXmlParser(parsers.UserXmlParser):
-    """Xml parser for attrs with hooks to events.
+    """Xml parser for pydantic models with hooks to events.
 
     The event hooks allow custom parsers to inject custom
     logic between the start/end element events.
