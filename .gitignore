@@ -108,3 +108,8 @@ venv.bak/
 
 # vscode
 .vscode/
+
+# idea runs
+.run/
+
+.DS_Store
