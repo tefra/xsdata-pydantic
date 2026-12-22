@@ -6,6 +6,7 @@ from click.testing import CliRunner
 from xsdata.cli import cli
 from xsdata.codegen.resolver import DependenciesResolver
 from xsdata.formats.dataclass.generator import DataclassGenerator
+from xsdata.formats.dataclass.serializers.config import SerializerConfig
 from xsdata.models.config import ExtensionType, GeneratorConfig, GeneratorExtension
 from xsdata.utils.testing import (
     AttrFactory,
@@ -13,8 +14,10 @@ from xsdata.utils.testing import (
     ClassFactory,
     ExtensionFactory,
     FactoryTestCase,
+    load_class,
 )
 
+from xsdata_pydantic.bindings import XmlParser, XmlSerializer
 from xsdata_pydantic.generator import (
     PydanticFilters,
     PydanticGenerator,
@@ -51,6 +54,13 @@ class PydanticGeneratorTests(FactoryTestCase):
         )
 
         self.assertIsNone(result.exception)
+
+        clazz = load_class(result.output, "PurchaseOrder")
+        sample = schema.with_suffix(".xml").read_text()
+        serializer = XmlSerializer(config=SerializerConfig(indent="  "))
+        obj = XmlParser().from_string(sample, clazz)
+
+        self.assertEqual(sample, serializer.render(obj, ns_map={None: "foo"}))
 
     @mock.patch.object(DataclassGenerator, "render_module", return_value="output\n")
     def test_render_module(self, *args):
