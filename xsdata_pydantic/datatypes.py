@@ -16,6 +16,11 @@ def set_validator(data_type: Any):
         _handler: Callable[[Any], core_schema.CoreSchema],
     ) -> core_schema.CoreSchema:
         conv = converter.type_converter(data_type)
+        instance_schema = core_schema.is_instance_schema(data_type)
+
+        def parse(value: Any) -> Any:
+            return conv.deserialize(value) if isinstance(value, str) else value
+
         return core_schema.json_or_python_schema(
             json_schema=core_schema.chain_schema(
                 [
@@ -23,7 +28,12 @@ def set_validator(data_type: Any):
                     core_schema.no_info_plain_validator_function(conv.deserialize),
                 ]
             ),
-            python_schema=core_schema.is_instance_schema(data_type),
+            python_schema=core_schema.lax_or_strict_schema(
+                lax_schema=core_schema.no_info_before_validator_function(
+                    parse, instance_schema
+                ),
+                strict_schema=instance_schema,
+            ),
             serialization=core_schema.plain_serializer_function_ser_schema(
                 conv.serialize, return_schema=core_schema.str_schema()
             ),
