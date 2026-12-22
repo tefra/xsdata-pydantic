@@ -121,6 +121,19 @@ class PydanticFiltersTests(FactoryTestCase):
         self.assertEqual("model", self.filters.field_name("model", "A"))
         self.assertEqual("for_value", self.filters.field_name("for", "A"))
 
+    def test_post_meta_hook(self):
+        obj = ClassFactory.create()
+        self.assertEqual(
+            "model_config = ConfigDict(defer_build=True)",
+            self.filters.post_meta_hook(obj),
+        )
+
+        self.filters.format.frozen = True
+        self.assertEqual(
+            "model_config = ConfigDict(defer_build=True, frozen=True)",
+            self.filters.post_meta_hook(obj),
+        )
+
     def test_class_bases(self):
         etp = ExtensionType.CLASS
         self.filters.extensions[etp] = [
