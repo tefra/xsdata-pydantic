@@ -22,10 +22,6 @@ class FieldInfo:
     default_factory: Any
 
 
-class Config:
-    arbitrary_types_allowed = True
-
-
 class AnyElement(BaseModel):
     """
     Generic model to bind xml document data to wildcard fields.
