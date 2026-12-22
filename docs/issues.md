@@ -38,3 +38,25 @@ class DurationRangeMatcherType(BaseModel):
 
 print(DurationRangeMatcherType(begin=XmlDuration("PT3S")))
 ```
+
+## Schema Restrictions
+
+The schema restrictions, e.g. `min_inclusive` or `pattern`, are only part of the field
+metadata. Pydantic validates the field types, but not the restrictions.
+
+## Dates in Dumped Models
+
+The xsdata builtin types like XmlDateTime allow values that the python types can't hold,
+so `model_dump` returns them as strings and `model_validate` accepts them back. Use
+`to_datetime` if you need the python type.
+
+```python
+from xsdata.models.datatype import XmlDateTime
+
+XmlDateTime.from_string("2024-01-02T03:04:05").to_datetime()
+```
+
+## Fixed Values
+
+Fields with a fixed value in the schema only accept that value, anything else raises a
+`ValidationError`. You can leave them out when you create a model.
