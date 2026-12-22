@@ -1,12 +1,24 @@
-from typing import Any
+from typing import TYPE_CHECKING, Any, dataclass_transform
 
 import pydantic
-from pydantic import ModelWrapValidatorHandler, model_validator
+from pydantic import Field, ModelWrapValidatorHandler, model_validator
 
 from xsdata_pydantic.compat import DerivedElement
+from xsdata_pydantic.fields import field
+
+# Type checkers need the private import, at runtime avoid depending on it
+if TYPE_CHECKING:
+    from pydantic._internal._model_construction import ModelMetaclass
+else:
+    ModelMetaclass = type(pydantic.BaseModel)
 
 
-class BaseModel(pydantic.BaseModel):
+@dataclass_transform(kw_only_default=True, field_specifiers=(field, Field))
+class XmlModelMetaclass(ModelMetaclass):
+    """Lets type checkers recognize the xsdata fields."""
+
+
+class BaseModel(pydantic.BaseModel, metaclass=XmlModelMetaclass):
     """Base class for the generated models.
 
     The parser wraps elements with an xsi:type that is not a subclass
