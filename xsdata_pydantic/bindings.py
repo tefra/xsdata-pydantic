@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from contextlib import suppress
 from dataclasses import dataclass, field
 
 from xsdata.formats.dataclass import context, parsers, serializers
@@ -111,6 +112,22 @@ class JsonSerializer(serializers.JsonSerializer):
     """
 
     context: XmlContext = field(default_factory=XmlContext)
+
+
+# The tree serializer requires lxml
+with suppress(ImportError):
+    from xsdata.formats.dataclass.serializers import tree
+
+    @dataclass
+    class TreeSerializer(tree.TreeSerializer):
+        """Lxml tree serializer for pydantic.
+
+        Args:
+            config: The serializer config instance
+            context: The models context instance
+        """
+
+        context: XmlContext = field(default_factory=XmlContext)
 
 
 @dataclass
