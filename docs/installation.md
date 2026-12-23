@@ -15,7 +15,7 @@ pip install xsdata-pydantic[cli,lxml,soap]
 ## From repository
 
 ```console
-pip install xsdata-pydantic[cli,lxml] @ git+https://github.com/tefra/xsdata-pydantic
+pip install "xsdata-pydantic[cli,lxml] @ git+https://github.com/tefra/xsdata-pydantic"
 ```
 
 ## Using conda

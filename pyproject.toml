@@ -55,16 +55,12 @@ xsdata_pydantic = "xsdata_pydantic.hooks.class_type"
 cli = ["xsdata[cli]>=26.11"]
 docs = [
     "mkdocs<2",
-    "mkdocs-gen-files",
-    "mkdocs-literate-nav",
     "mkdocs-material",
     "mkdocs-minify-plugin",
     "mkdocstrings[python]",
-    "markdown-exec[ansi]",
-    "pymdownx-superfence-filter-lines",
 ]
-lxml = ["lxml>=4.4.1"]
-soap = ["requests"]
+lxml = ["xsdata[lxml]>=26.11"]
+soap = ["xsdata[soap]>=26.11"]
 test = [
     "lxml",
     "pre-commit",
@@ -87,9 +83,6 @@ select = ["E", "F", "UP", "B", "I", "RUF"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["E501"]
-
-[tool.doc8]
-max-line-length = 88
 
 [tool.pytest.ini_options]
 addopts = "--color=yes"
