@@ -2,7 +2,7 @@ from datetime import datetime
 from unittest import TestCase
 
 from tests.fixtures.common import TypeC
-from xsdata_pydantic.bindings import XmlParser, XmlSerializer
+from xsdata_pydantic.bindings import TreeSerializer, XmlParser, XmlSerializer
 from xsdata_pydantic.compat import AnyElement, DerivedElement
 
 
@@ -49,3 +49,9 @@ class BindingsTests(TestCase):
         )
         self.assertEqual(expected, serializer.render(self.obj, ns_map))
         self.assertEqual(self.obj, parser.from_string(expected))
+
+    def test_tree_bindings(self):
+        tree = TreeSerializer().render(self.obj).getroot()
+
+        self.assertEqual("TypeC", tree.tag)
+        self.assertEqual("first", tree.find("one").text)

@@ -35,6 +35,7 @@ with the pydantic context auto initialized.
 >>> from xsdata_pydantic.bindings import JsonSerializer
 >>> from xsdata_pydantic.bindings import UserXmlParser
 >>> from xsdata_pydantic.bindings import TreeParser
+>>> from xsdata_pydantic.bindings import TreeSerializer  # requires lxml
 >>> from xsdata_pydantic.bindings import PycodeSerializer
 >>> from xsdata_pydantic.bindings import DictDecoder
 >>> from xsdata_pydantic.bindings import DictEncoder
