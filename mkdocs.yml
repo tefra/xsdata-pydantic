@@ -7,8 +7,7 @@ repo_name: tefra/xsdata-pydantic
 repo_url: https://github.com/tefra/xsdata-pydantic
 edit_uri: edit/main/docs/
 exclude_docs: |
-  scripts/
-  __pycache__/
+  overrides/
 
 
 theme:
@@ -50,7 +49,6 @@ plugins:
 - search
 - minify:
     minify_html: true
-- markdown-exec
 - mkdocstrings:
     handlers:
       python:
@@ -59,7 +57,7 @@ plugins:
           members_order: source
           show_source: true
           show_root_heading: true
-        import:
+        inventories:
         - https://docs.python-requests.org/en/master/objects.inv
         - https://docs.python.org/3/objects.inv
         - https://lxml.de/apidoc/objects.inv
@@ -71,20 +69,7 @@ markdown_extensions:
   - admonition
   - pymdownx.details
   - pymdownx.snippets
-  - pymdownx.superfences:
-      custom_fences:
-        - name: "*"
-          class: "highlight"
-          format: !!python/name:pymdownx_superfence_filter_lines.do_format
-          validator: !!python/name:pymdownx_superfence_filter_lines.do_validate
-        - name: mermaid
-          class: mermaid
-          format: !!python/name:pymdownx.superfences.fence_code_format
-  - pymdownx.tabbed:
-      alternate_style: true
-      slugify: !!python/object/apply:pymdownx.slugs.slugify
-        kwds:
-          case: lower
+  - pymdownx.superfences
 
 nav:
 
