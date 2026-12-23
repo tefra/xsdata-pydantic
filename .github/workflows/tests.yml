@@ -118,8 +118,11 @@ jobs:
           python-version: '3.13'
           activate-environment: true
           enable-cache: true
+      # The W3C tests follow the main branch of xsdata
       - name: Install dependencies
-        run: uv pip install .[lxml,cli] pytest pytest-xdist xmlschema
+        run: >-
+          uv pip install .[lxml,cli] pytest pytest-xdist xmlschema
+          "xsdata @ git+https://github.com/tefra/xsdata@main"
       - name: Test
         working-directory: ./w3c-tests
         run: |
