@@ -2,7 +2,13 @@ from datetime import datetime
 from unittest import TestCase
 
 from tests.fixtures.common import TypeC
-from xsdata_pydantic.bindings import TreeSerializer, XmlParser, XmlSerializer
+from xsdata_pydantic.bindings import (
+    JsonParser,
+    JsonSerializer,
+    TreeSerializer,
+    XmlParser,
+    XmlSerializer,
+)
 from xsdata_pydantic.compat import AnyElement, DerivedElement
 
 
@@ -55,3 +61,8 @@ class BindingsTests(TestCase):
 
         self.assertEqual("TypeC", tree.tag)
         self.assertEqual("first", tree.find("one").text)
+
+    def test_json_bindings(self):
+        result = JsonSerializer().render(self.obj)
+
+        self.assertEqual(self.obj, JsonParser().from_string(result, TypeC))

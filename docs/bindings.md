@@ -41,6 +41,17 @@ with the pydantic context auto initialized.
 >>> from xsdata_pydantic.bindings import DictEncoder
 ```
 
+## Validation
+
+The parsers validate every model when they build it, starting from the innermost
+elements. They use smaller validators for this, that only check the class of the nested
+models. Big schemas like NeTEx run out of memory without them.
+
+Creating models yourself or with `model_validate` still uses the full pydantic
+validators. A custom
+[class_factory](https://xsdata.readthedocs.io/en/latest/data_binding/basics/#class_factory)
+replaces the smaller validators.
+
 ## SOAP Client
 
 The xsdata [client](https://xsdata.readthedocs.io/en/latest/codegen/wsdl_modeling/)

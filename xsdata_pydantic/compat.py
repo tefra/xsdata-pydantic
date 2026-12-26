@@ -9,6 +9,7 @@ from xsdata.formats.dataclass.compat import Dataclasses, class_types
 from xsdata.formats.dataclass.models.elements import XmlType
 
 from xsdata_pydantic.fields import field, get_metadata
+from xsdata_pydantic.validators import parser_validator
 
 T = TypeVar("T", bound=object)
 
@@ -73,6 +74,9 @@ class Pydantic(Dataclasses):
         clazz = obj if isinstance(obj, type) else type(obj)
 
         return issubclass(clazz, BaseModel)
+
+    def create(self, clazz: Any, params: dict[str, Any]) -> Any:
+        return parser_validator(clazz).validate_python(params)
 
     def get_fields(self, obj: Any) -> Iterator[FieldInfo]:
         clazz = type(obj) if isinstance(obj, BaseModel) else obj
