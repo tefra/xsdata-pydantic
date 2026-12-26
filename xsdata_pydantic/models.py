@@ -8,10 +8,11 @@ from pydantic import (
     ModelWrapValidatorHandler,
     model_validator,
 )
-from pydantic_core import CoreSchema
+from pydantic_core import CoreSchema, core_schema
 
 from xsdata_pydantic.compat import DerivedElement
 from xsdata_pydantic.fields import field
+from xsdata_pydantic.validators import parsed_model
 
 # Type checkers need the private import, at runtime avoid depending on it
 if TYPE_CHECKING:
@@ -55,9 +56,18 @@ class BaseModel(pydantic.BaseModel, metaclass=XmlModelMetaclass):
     def __get_pydantic_core_schema__(
         cls, source: Any, handler: GetCoreSchemaHandler
     ) -> CoreSchema:
-        """Stop the rebuild if only the field types are needed."""
+        """Generate only the part of the schema the caller needs.
+
+        Stop if that's only the field types. The parsers have validated the
+        nested models already, for them it's enough to check the class.
+        """
         if resolving_fields.get():
             raise FieldsResolvedError
+
+        if parsed_model.get() not in (None, cls):
+            return core_schema.is_instance_schema(
+                (cls, DerivedElement), cls_repr=cls.__name__
+            )
 
         return handler(source)
 
