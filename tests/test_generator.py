@@ -75,7 +75,7 @@ class PydanticGeneratorTests(FactoryTestCase):
 
         result = self.generator.render_module(resolver, classes)
 
-        self.assertEqual("output\n\n\nA.model_rebuild()\n", result)
+        self.assertEqual("output\n\n\nA.resolve_fields()\n", result)
         self.assertEqual(
             "output\n", self.generator.render_module(resolver, classes[1:])
         )

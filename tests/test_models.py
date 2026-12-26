@@ -1,6 +1,7 @@
 from unittest import TestCase
 
-from pydantic import Field
+from pydantic import ConfigDict, Field, ValidationError
+from pydantic.errors import PydanticUndefinedAnnotation
 
 from xsdata_pydantic.compat import DerivedElement
 from xsdata_pydantic.fields import field
@@ -28,3 +29,20 @@ class BaseModelTests(TestCase):
 
         self.assertIs(derived, Order(item=derived).item)
         self.assertEqual(Item(name="a"), Order(item={"name": "a"}).item)
+
+    def test_resolve_fields(self):
+        from tests.fixtures.circular.nodes import Node
+        from tests.fixtures.circular.subnodes import SubNode
+
+        self.assertFalse(Node.__pydantic_complete__)
+        self.assertEqual(3, SubNode(leaf={"value": "3"}).leaf.value)
+        with self.assertRaises(ValidationError):
+            SubNode(leaf={"value": "a"})
+
+    def test_resolve_fields_with_undefined_type(self):
+        class Node(BaseModel):
+            model_config = ConfigDict(defer_build=True)
+            leaf: "Missing" = field()  # noqa: F821
+
+        with self.assertRaises(PydanticUndefinedAnnotation):
+            Node.resolve_fields()

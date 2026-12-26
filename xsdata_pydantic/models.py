@@ -1,7 +1,14 @@
+from contextvars import ContextVar
 from typing import TYPE_CHECKING, Any, dataclass_transform
 
 import pydantic
-from pydantic import Field, ModelWrapValidatorHandler, model_validator
+from pydantic import (
+    Field,
+    GetCoreSchemaHandler,
+    ModelWrapValidatorHandler,
+    model_validator,
+)
+from pydantic_core import CoreSchema
 
 from xsdata_pydantic.compat import DerivedElement
 from xsdata_pydantic.fields import field
@@ -11,6 +18,13 @@ if TYPE_CHECKING:
     from pydantic._internal._model_construction import ModelMetaclass
 else:
     ModelMetaclass = type(pydantic.BaseModel)
+
+
+resolving_fields: ContextVar[bool] = ContextVar("resolving_fields", default=False)
+
+
+class FieldsResolvedError(Exception):
+    """Stops a model rebuild after pydantic resolves the field types."""
 
 
 @dataclass_transform(kw_only_default=True, field_specifiers=(field, Field))
@@ -36,3 +50,31 @@ class BaseModel(pydantic.BaseModel, metaclass=XmlModelMetaclass):
             return value
 
         return handler(value)
+
+    @classmethod
+    def __get_pydantic_core_schema__(
+        cls, source: Any, handler: GetCoreSchemaHandler
+    ) -> CoreSchema:
+        """Stop the rebuild if only the field types are needed."""
+        if resolving_fields.get():
+            raise FieldsResolvedError
+
+        return handler(source)
+
+    @classmethod
+    def resolve_fields(cls) -> None:
+        """Resolve the field types, without building the validator.
+
+        Validators include everything the model can reach, for big schemas
+        that's gigabytes of memory. Pydantic stores the resolved fields before
+        it asks for the core schema, and builds the validator on first use.
+        """
+        # Pydantic looks up types in the locals of this method too, the
+        # underscore avoids hiding a generated class
+        _token = resolving_fields.set(True)
+        try:
+            cls.model_rebuild()
+        except FieldsResolvedError:
+            pass
+        finally:
+            resolving_fields.reset(_token)

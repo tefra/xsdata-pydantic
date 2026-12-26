@@ -17,7 +17,7 @@ def circular_classes(classes: list[Class]) -> list[Class]:
     """Return the classes with circular references.
 
     Includes the classes that extend them in the same module, since
-    they copy the unresolved fields before the rebuild.
+    they copy the fields before they are resolved.
     """
     found = {obj.qname for obj in classes if has_circular_ref(obj)}
     pending = [obj for obj in classes if obj.qname not in found]
@@ -61,21 +61,21 @@ class PydanticGenerator(DataclassGenerator):
         resolver: DependenciesResolver,
         classes: list[Class],
     ) -> str:
-        """Render the module and rebuild the models with circular references.
+        """Render the module and resolve the fields with circular references.
 
         Pydantic can't resolve circular references until the module
         defines every class. Subclasses in other modules copy the
         unresolved fields and evaluate them in their own module, where
-        the referenced names don't exist. Rebuild the models at the end
-        of the module, before any other module subclasses them.
+        the referenced names don't exist. Resolve the fields at the end
+        of the module, before any other module subclasses the models.
         """
         output = super().render_module(resolver, classes)
         names = [self.filters.class_name(obj.name) for obj in circular_classes(classes)]
         if not names:
             return output
 
-        rebuilds = "\n".join(f"{name}.model_rebuild()" for name in names)
-        return f"{output.rstrip()}\n\n\n{rebuilds}\n"
+        resolves = "\n".join(f"{name}.resolve_fields()" for name in names)
+        return f"{output.rstrip()}\n\n\n{resolves}\n"
 
 
 class PydanticFilters(Filters):
