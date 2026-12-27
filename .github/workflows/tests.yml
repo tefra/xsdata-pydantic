@@ -100,8 +100,8 @@ jobs:
         with:
           python-version: '3.13'
           activate-environment: true
-          enable-cache: true
-          cache-dependency-glob: samples/requirements.txt
+          # Restoring the cache takes longer than the downloads it saves
+          enable-cache: false
       - name: Install dependencies
         run: uv pip install -r samples/requirements.txt ./xsdata-pydantic[cli,test]
       - name: Build, test and mypy
