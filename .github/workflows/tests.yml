@@ -30,7 +30,8 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
           activate-environment: true
-          enable-cache: true
+          # Restoring the cache takes longer than the downloads it saves
+          enable-cache: false
       - name: Install dependencies
         run: uv pip install .[lxml,cli,test,soap]
       - name: Test
@@ -124,7 +125,8 @@ jobs:
         with:
           python-version: '3.13'
           activate-environment: true
-          enable-cache: true
+          # Restoring the cache takes longer than the downloads it saves
+          enable-cache: false
       # The W3C tests follow the main branch of xsdata
       - name: Install dependencies
         run: >-
