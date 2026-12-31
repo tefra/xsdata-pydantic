@@ -3,13 +3,16 @@ from unittest import TestCase
 
 from tests.fixtures.common import TypeC
 from xsdata_pydantic.bindings import (
+    AnyElement,
+    DerivedElement,
     JsonParser,
     JsonSerializer,
+    ParserConfig,
+    SerializerConfig,
     TreeSerializer,
     XmlParser,
     XmlSerializer,
 )
-from xsdata_pydantic.compat import AnyElement, DerivedElement
 
 
 class BindingsTests(TestCase):
@@ -31,10 +34,10 @@ class BindingsTests(TestCase):
         )
 
     def test_xml_bindings(self):
-        serializer = XmlSerializer()
-        serializer.config.indent = "  "
-        serializer.config.xml_declaration = False
-        parser = XmlParser()
+        serializer = XmlSerializer(
+            config=SerializerConfig(indent="  ", xml_declaration=False)
+        )
+        parser = XmlParser(config=ParserConfig(fail_on_unknown_attributes=True))
         ns_map = {
             "xs": "http://www.w3.org/2001/XMLSchema",
             "xsi": "http://www.w3.org/2001/XMLSchema-instance",

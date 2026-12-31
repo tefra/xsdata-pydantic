@@ -3,7 +3,14 @@ from contextlib import suppress
 from dataclasses import dataclass, field
 
 from xsdata.formats.dataclass import context, parsers, serializers
+from xsdata.formats.dataclass.parsers.config import ParserConfig as ParserConfig
+from xsdata.formats.dataclass.serializers.config import (
+    SerializerConfig as SerializerConfig,
+)
 from xsdata.utils.constants import return_input
+
+from xsdata_pydantic.compat import AnyElement as AnyElement
+from xsdata_pydantic.compat import DerivedElement as DerivedElement
 
 
 class XmlContext(context.XmlContext):
