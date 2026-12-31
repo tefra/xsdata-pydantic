@@ -3,7 +3,7 @@
 ## Using pip
 
 ```console
-pip install xsdata-pydantic[cli,lxml,soap]
+pip install "xsdata-pydantic[cli,lxml,soap]"
 ```
 
 !!! hint

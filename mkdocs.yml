@@ -1,8 +1,7 @@
 site_name: "xsdata-pydantic"
 site_url: https://xsdata-pydantic.readthedocs.io/
 site_description: >-
-  xsData is a complete data binding library for python allowing developers to
-  access and use XML and JSON documents as simple objects rather than using DOM.
+  Generate pydantic models from XML schemas, and read and write XML and JSON with them.
 repo_name: tefra/xsdata-pydantic
 repo_url: https://github.com/tefra/xsdata-pydantic
 edit_uri: edit/main/docs/
