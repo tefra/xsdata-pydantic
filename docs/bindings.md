@@ -28,17 +28,13 @@ For convenience this plugin comes with subclasses for all the xsdata binding mod
 with the pydantic context auto initialized.
 
 ```python
->>> from xsdata_pydantic.bindings import XmlContext
->>> from xsdata_pydantic.bindings import XmlParser
->>> from xsdata_pydantic.bindings import XmlSerializer
->>> from xsdata_pydantic.bindings import JsonParser
->>> from xsdata_pydantic.bindings import JsonSerializer
->>> from xsdata_pydantic.bindings import UserXmlParser
->>> from xsdata_pydantic.bindings import TreeParser
+>>> from xsdata_pydantic.bindings import XmlParser, XmlSerializer
+>>> from xsdata_pydantic.bindings import JsonParser, JsonSerializer
+>>> from xsdata_pydantic.bindings import DictDecoder, DictEncoder
+>>> from xsdata_pydantic.bindings import PycodeSerializer, TreeParser, UserXmlParser
 >>> from xsdata_pydantic.bindings import TreeSerializer  # requires lxml
->>> from xsdata_pydantic.bindings import PycodeSerializer
->>> from xsdata_pydantic.bindings import DictDecoder
->>> from xsdata_pydantic.bindings import DictEncoder
+>>> from xsdata_pydantic.bindings import ParserConfig, SerializerConfig, XmlContext
+>>> from xsdata_pydantic.bindings import AnyElement, DerivedElement
 ```
 
 ## Validation
