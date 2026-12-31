@@ -16,6 +16,7 @@ from xsdata.utils.testing import (
     FactoryTestCase,
     load_class,
 )
+from xsdata.utils.text import original_case
 
 from xsdata_pydantic.bindings import XmlParser, XmlSerializer
 from xsdata_pydantic.generator import (
@@ -123,6 +124,8 @@ class PydanticFiltersTests(FactoryTestCase):
     def test_class_name(self):
         self.assertEqual("ConfigType", self.filters.class_name("config"))
         self.assertEqual("Configs", self.filters.class_name("configs"))
+        self.assertEqual("BaseModelType", self.filters.class_name("BaseModel"))
+        self.assertEqual("ConfigDictType", self.filters.class_name("ConfigDict"))
 
     def test_field_name(self):
         self.assertEqual("register_value", self.filters.field_name("register", "A"))
@@ -130,6 +133,9 @@ class PydanticFiltersTests(FactoryTestCase):
         self.assertEqual("validate_value", self.filters.field_name("validate", "A"))
         self.assertEqual("model", self.filters.field_name("model", "A"))
         self.assertEqual("for_value", self.filters.field_name("for", "A"))
+
+        self.filters.field_case = original_case
+        self.assertEqual("BaseModel_value", self.filters.field_name("BaseModel", "A"))
 
     def test_post_meta_hook(self):
         obj = ClassFactory.create()
