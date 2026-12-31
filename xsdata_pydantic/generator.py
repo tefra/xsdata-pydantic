@@ -6,11 +6,12 @@ from xsdata.models.config import ExtensionType, GeneratorConfig, OutputFormat
 
 from xsdata_pydantic.models import BaseModel
 
-reserved_names = {
+imported_names = {"BaseModel", "ConfigDict"}
+reserved_names = imported_names.union(
     name
     for name in (*dir(BaseModel), *dir(type(BaseModel)))
     if not name.startswith("_")
-}
+)
 
 
 def circular_classes(classes: list[Class]) -> list[Class]:
@@ -87,11 +88,11 @@ class PydanticFilters(Filters):
     def class_name(self, name: str) -> str:
         """Class name filter.
 
-        Suffix the `Config` name, pydantic rejects inner classes named
-        `Config` next to the `model_config`.
+        Suffix the names that clash with the imports, and `Config`,
+        which pydantic rejects next to the `model_config`.
         """
         result = super().class_name(name)
-        if result == "Config":
+        if result == "Config" or result in imported_names:
             return super().class_name(f"{name}_{self.class_safe_prefix}")
 
         return result
@@ -99,8 +100,8 @@ class PydanticFilters(Filters):
     def field_name(self, name: str, class_name: str) -> str:
         """Field name filter.
 
-        Suffix names that clash with the BaseModel or its metaclass
-        attributes, e.g. `register` from ABCMeta. Subclasses resolve
+        Suffix names that clash with the imports, the BaseModel or its
+        metaclass attributes, e.g. `register` from ABCMeta. Subclasses resolve
         inherited fields with getattr, which returns the clashing
         attribute instead of the field.
         """

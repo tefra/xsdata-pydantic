@@ -16,6 +16,8 @@ The generator suffixes names that clash with pydantic, the xml names stay the sa
 - Fields named after `BaseModel` attributes, e.g. `register` becomes `register_value`
 - Classes named `Config`, which pydantic rejects next to `model_config`, become
   `ConfigType`
+- Classes named `BaseModel` or `ConfigDict`, which would hide the imports of the models,
+  become `BaseModelType` and `ConfigDictType`
 
 ## Missing Validators
 
