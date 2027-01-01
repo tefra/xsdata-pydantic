@@ -7,9 +7,9 @@ from tests.fixtures.po.models import (
 )
 
 __all__ = [
+    "Comment",
     "Items",
+    "PurchaseOrder",
     "PurchaseOrderType",
     "Usaddress",
-    "Comment",
-    "PurchaseOrder",
 ]
