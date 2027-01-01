@@ -97,14 +97,14 @@ class Items(BaseModel):
                 "namespace": "foo",
             }
         )
-        comment: None | Comment = field(
+        comment: Comment | None = field(
             default=None,
             metadata={
                 "type": "Element",
                 "namespace": "foo",
             },
         )
-        ship_date: None | XmlDate = field(
+        ship_date: XmlDate | None = field(
             default=None,
             metadata={
                 "name": "shipDate",
@@ -116,7 +116,7 @@ class Items(BaseModel):
             metadata={
                 "name": "partNum",
                 "type": "Attribute",
-                "pattern": r"\d{3}-[A-Z]{2}",
+                "pattern": r"^(?:\d{3}-[A-Z]{2})$",
             }
         )
 
@@ -137,7 +137,7 @@ class PurchaseOrderType(BaseModel):
             "namespace": "foo",
         }
     )
-    comment: None | Comment = field(
+    comment: Comment | None = field(
         default=None,
         metadata={
             "type": "Element",
@@ -150,7 +150,7 @@ class PurchaseOrderType(BaseModel):
             "namespace": "foo",
         }
     )
-    order_date: None | XmlDate = field(
+    order_date: XmlDate | None = field(
         default=None,
         metadata={
             "name": "orderDate",

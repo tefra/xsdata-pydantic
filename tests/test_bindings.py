@@ -27,8 +27,16 @@ class BindingsTests(TestCase):
             any=AnyElement(
                 children=[
                     AnyElement(qname="foo", text="bar"),
-                    DerivedElement(qname="bar", value="1"),
-                    DerivedElement(qname="bar", value=2),
+                    DerivedElement(
+                        qname="bar",
+                        value="1",
+                        type="{http://www.w3.org/2001/XMLSchema}string",
+                    ),
+                    DerivedElement(
+                        qname="bar",
+                        value=2,
+                        type="{http://www.w3.org/2001/XMLSchema}short",
+                    ),
                 ]
             ),
         )
