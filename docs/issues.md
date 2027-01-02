@@ -1,3 +1,10 @@
+---
+title: Common issues with generated pydantic models
+description:
+  Forward reference errors, renamed fields, missing validators and dates in the dumped
+  data of pydantic models that are generated from an XML schema.
+---
+
 # Common Issues
 
 ## Nested Classes

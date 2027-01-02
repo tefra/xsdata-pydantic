@@ -1,3 +1,9 @@
+---
+title: Install xsdata-pydantic with pip or conda
+description:
+  Install xsdata-pydantic with the extras for the code generator, lxml and SOAP.
+---
+
 # Installation
 
 ## Using pip
